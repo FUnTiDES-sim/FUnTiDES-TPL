@@ -851,6 +851,10 @@ cat >> "${ENV_SCRIPT}" << EOF
 export PATH="${INSTALL_PREFIX}/bin:\${PATH}"
 export LD_LIBRARY_PATH="${INSTALL_PREFIX}/lib:\${LD_LIBRARY_PATH}"
 export CMAKE_PREFIX_PATH="${INSTALL_PREFIX}:\${CMAKE_PREFIX_PATH}"
+
+# Used by find_package(Kokkos) and find_package(pybind11), e.g. by pip install of pyfuntides
+export Kokkos_ROOT="${INSTALL_PREFIX}"
+export pybind11_ROOT="${INSTALL_PREFIX}"
 EOF
 
 # Add venv activation if used
