@@ -561,20 +561,22 @@ if [ "$BUILD_PYTHON" = "yes" ]; then
     fi
 
     # 1. Install Build Dependencies (numpy: imported by the kokkos module at load time,
-    #    but not declared by pykokkos-base)
+    #    but not declared by pykokkos-base). scikit-build < 1.0: pykokkos-base is installed with
+    #    `setup.py install -- <cmake args>`, which scikit-build 1.0 rejects ("invalid command name").
+    PYKOKKOS_BUILD_DEPS="scikit-build<1.0 cmake ninja patchelf numpy"
     print_info "Installing build dependencies..."
     if [ "$ENABLE_VENV" != "yes" ]; then
-        if ! ${PYTHON_EXEC} -m pip install --break-system-packages scikit-build cmake ninja patchelf numpy; then
+        if ! ${PYTHON_EXEC} -m pip install --break-system-packages ${PYKOKKOS_BUILD_DEPS}; then
             print_error "Failed to install Python build dependencies for pykokkos"
             print_error "Tip: rerun manually to inspect full pip diagnostics"
-            print_error "Command: ${PYTHON_EXEC} -m pip install --break-system-packages scikit-build cmake ninja patchelf numpy"
+            print_error "Command: ${PYTHON_EXEC} -m pip install --break-system-packages ${PYKOKKOS_BUILD_DEPS}"
             exit 1
         fi
     else
-        if ! ${PYTHON_EXEC} -m pip install scikit-build cmake ninja patchelf numpy; then
+        if ! ${PYTHON_EXEC} -m pip install ${PYKOKKOS_BUILD_DEPS}; then
             print_error "Failed to install Python build dependencies for pykokkos"
             print_error "Tip: rerun manually to inspect full pip diagnostics"
-            print_error "Command: ${PYTHON_EXEC} -m pip install scikit-build cmake ninja patchelf numpy"
+            print_error "Command: ${PYTHON_EXEC} -m pip install ${PYKOKKOS_BUILD_DEPS}"
             exit 1
         fi
     fi

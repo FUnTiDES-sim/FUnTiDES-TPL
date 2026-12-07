@@ -2,7 +2,7 @@
 # Install with: pip install -r requirements.txt
 
 # Build tools
-scikit-build>=0.17.0
+scikit-build>=0.17.0,<1.0  # 1.0 rejects `setup.py install -- <cmake args>` (pykokkos-base)
 cmake>=3.18.0
 ninja>=1.10.0
 
