@@ -544,6 +544,13 @@ if [ "$BUILD_PYTHON" = "yes" ]; then
     PK_ARGS="${PK_ARGS} -Dpybind11_ROOT=${INSTALL_PREFIX}"
     PK_ARGS="${PK_ARGS} -DENABLE_INTERNAL_KOKKOS=OFF"
     PK_ARGS="${PK_ARGS} -DKokkos_ROOT=${INSTALL_PREFIX}"
+    # The scikit-build cache (external/pykokkos/base/_skbuild) is shared by every prefix and keeps
+    # the *_DIR found by a previous build, which win over *_ROOT: pass them explicitly.
+    # Kokkos installs its CMake config under lib64 on some systems (e.g. RHEL).
+    KOKKOS_CMAKE_DIR="${INSTALL_PREFIX}/lib/cmake/Kokkos"
+    [ -d "${KOKKOS_CMAKE_DIR}" ] || KOKKOS_CMAKE_DIR="${INSTALL_PREFIX}/lib64/cmake/Kokkos"
+    PK_ARGS="${PK_ARGS} -DKokkos_DIR=${KOKKOS_CMAKE_DIR}"
+    PK_ARGS="${PK_ARGS} -Dpybind11_DIR=${INSTALL_PREFIX}/share/cmake/pybind11"
 
     # Feature flags (Must match how you built Kokkos)
     PK_ARGS="${PK_ARGS} -DENABLE_LAYOUTS=ON -DENABLE_VIEW_RANKS=${PK_VIEW_RANKS}"
@@ -847,6 +854,10 @@ cat >> "${ENV_SCRIPT}" << EOF
 export PATH="${INSTALL_PREFIX}/bin:\${PATH}"
 export LD_LIBRARY_PATH="${INSTALL_PREFIX}/lib:\${LD_LIBRARY_PATH}"
 export CMAKE_PREFIX_PATH="${INSTALL_PREFIX}:\${CMAKE_PREFIX_PATH}"
+
+# Used by find_package(Kokkos) and find_package(pybind11), e.g. by pip install of pyfuntides
+export Kokkos_ROOT="${INSTALL_PREFIX}"
+export pybind11_ROOT="${INSTALL_PREFIX}"
 EOF
 
 # Add venv activation if used
