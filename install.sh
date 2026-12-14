@@ -546,7 +546,10 @@ if [ "$BUILD_PYTHON" = "yes" ]; then
     PK_ARGS="${PK_ARGS} -DKokkos_ROOT=${INSTALL_PREFIX}"
     # The scikit-build cache (external/pykokkos/base/_skbuild) is shared by every prefix and keeps
     # the *_DIR found by a previous build, which win over *_ROOT: pass them explicitly.
-    PK_ARGS="${PK_ARGS} -DKokkos_DIR=${INSTALL_PREFIX}/lib/cmake/Kokkos"
+    # Kokkos installs its CMake config under lib64 on some systems (e.g. RHEL).
+    KOKKOS_CMAKE_DIR="${INSTALL_PREFIX}/lib/cmake/Kokkos"
+    [ -d "${KOKKOS_CMAKE_DIR}" ] || KOKKOS_CMAKE_DIR="${INSTALL_PREFIX}/lib64/cmake/Kokkos"
+    PK_ARGS="${PK_ARGS} -DKokkos_DIR=${KOKKOS_CMAKE_DIR}"
     PK_ARGS="${PK_ARGS} -Dpybind11_DIR=${INSTALL_PREFIX}/share/cmake/pybind11"
 
     # Feature flags (Must match how you built Kokkos)
