@@ -28,6 +28,7 @@ RESTRICT_PYKOKKOS_BASE="no"
 FORCE_REBUILD="no"
 PYTHON_PREFIX=""
 ENABLE_VENV="no"
+VENV_OPTION_GIVEN="no"     # set when --enable-venv or --no-venv is given
 VENV_NAME="tpl-venv"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXTERNAL_DIR="${SCRIPT_DIR}/external"
@@ -53,6 +54,27 @@ print_warning() {
 
 print_error() {
     echo -e "${RED}[ERROR]${NC} $1"
+}
+
+# Warn when the prefix already holds a virtual environment that this run does
+# not use: the generated setup_env.sh would then no longer activate it.
+warn_unused_venv() {
+    if [ "$ENABLE_VENV" = "yes" ] || [ ! -f "${INSTALL_PREFIX}/${VENV_NAME}/bin/activate" ]; then
+        return 0
+    fi
+    if [ "$VENV_OPTION_GIVEN" = "yes" ]; then
+        print_warning "--no-venv given, but ${INSTALL_PREFIX}/${VENV_NAME} exists:"
+    else
+        print_warning "--enable-venv not given (default: no), but ${INSTALL_PREFIX}/${VENV_NAME} exists:"
+    fi
+    print_warning "  the new setup_env.sh will NOT activate it, so the Python packages"
+    print_warning "  installed in it will not be found after sourcing setup_env.sh."
+    if [ "$VENV_NAME" = "tpl-venv" ]; then
+        print_warning "  To keep using it, run install.sh again with --enable-venv"
+    else
+        print_warning "  To keep using it, run install.sh again with --enable-venv --venv-name=${VENV_NAME}"
+    fi
+    echo ""
 }
 
 check_command() {
@@ -175,9 +197,11 @@ for arg in "$@"; do
             ;;
         --enable-venv)
             ENABLE_VENV="yes"
+            VENV_OPTION_GIVEN="yes"
             ;;
         --no-venv|--disable-venv)
             ENABLE_VENV="no"
+            VENV_OPTION_GIVEN="yes"
             ;;
         --venv-name=*)
             VENV_NAME="${arg#*=}"
@@ -409,6 +433,8 @@ mkdir -p "${INSTALL_PREFIX}"
 # Absolute paths
 INSTALL_PREFIX=$(cd "${INSTALL_PREFIX}" && pwd)
 BUILD_DIR=$(cd "${BUILD_DIR}" && pwd)
+
+warn_unused_venv
 
 # ==============================================================================
 # Build Kokkos
@@ -1050,5 +1076,8 @@ if [ "$BUILD_PYTHON" = "no" ]; then
     echo "To add them later, run: ./install.sh --prefix=${INSTALL_PREFIX} --enable-cuda --enable-venv"
     echo ""
 fi
+
+# Repeated here: the warning printed before the build has scrolled away
+warn_unused_venv
 
 echo -e "${GREEN}Happy coding!${NC}"
